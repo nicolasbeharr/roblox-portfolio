@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environment Builder for Roblox | La Esquina</title>
+  <meta name="description" content="Roblox environment builder from Puerto Rico. Explore La Esquina, an Old San Juan-inspired bakery with a full interior and day-to-night lighting. Available for part-time projects.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Environment Builder for Roblox | La Esquina">
+  <meta property="og:description" content="Walk through an Old San Juan-inspired bakery built from scratch in Roblox Studio, from the street outside to the pastry case.">
+  <meta property="og:url" content="https://nicolasbeharr.github.io/roblox-portfolio/">
+  <meta property="og:image" content="https://nicolasbeharr.github.io/roblox-portfolio/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La Esquina, a mustard-yellow corner bakery with green shutters and flowering balconies.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='11' fill='%231d4866'/%3E%3Cpath d='M14 49V24l22-9 14 8v26M36 15v34M20 49V34l10-3v18M42 35l3 1v6l-3-1M12 49h40' fill='none' stroke='%23fff2d5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8efd9;
+      --ink: #192e25;
+      --muted: #40564a;
+      --accent: #224e6d;
+      --blue: #1d4866;
+      --cream: #fff2d5;
+      --rule: color-mix(in srgb, var(--ink) 28%, var(--paper));
+      --line: color-mix(in srgb, var(--ink) 76%, var(--paper));
+      --serif: Georgia, "Times New Roman", serif;
+      --gutter: 44px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    body:has(dialog[open]) { overflow: hidden; }
+    :where(h1, h2, h3, p, figure) { margin: 0; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    img { display: block; width: 100%; height: auto; }
+    svg { display: block; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+    .wrap { width: min(1496px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 68px;
+      gap: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .street-sign {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px 6px 8px;
+      border: 1px solid var(--cream);
+      border-radius: 5px;
+      background: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
+      color: var(--cream);
+      font: bold 19px/1 var(--serif);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .street-sign svg { width: 24px; height: 24px; }
+    .nav { display: flex; align-items: center; gap: clamp(16px, 3.3vw, 48px); }
+    .nav a { font-size: .875rem; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .nav a:first-child { text-decoration-color: transparent; }
+    .nav a:hover { text-decoration-color: currentColor; }
+
+    .offer {
+      display: grid;
+      grid-template-columns: 1fr minmax(13rem, 24%);
+      align-items: end;
+      gap: 24px;
+      padding-block: clamp(23px, 2.4vw, 46px) clamp(19px, 1.85vw, 35px);
+    }
+    h1, h2, h3 { font-weight: 400; font-family: var(--serif); }
+    h1 { font-size: clamp(3.15rem, 5.95vw, 6.6rem); line-height: .99; letter-spacing: -.055em; }
+    .offer p { max-width: 20ch; margin-bottom: .15em; font-size: clamp(1.05rem, 1.65vw, 1.5rem); line-height: 1.25; }
+
+    .photo {
+      display: block;
+      position: relative;
+      border-radius: 3px;
+      isolation: isolate;
+      background: var(--blue);
+    }
+    .photo:focus-visible { outline-offset: 5px; }
+    .expand {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid #fff2d5a8;
+      border-radius: 4px;
+      background: #132b29;
+      color: var(--cream);
+      pointer-events: none;
+    }
+    .expand svg { width: 19px; height: 19px; }
+    .photo:hover .expand { background: var(--cream); color: #132b29; }
+
+    .scene {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 2.85;
+      border-radius: inherit;
+    }
+    .scene-images {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      aspect-ratio: 1913 / 735;
+    }
+    .scene-images img { position: absolute; inset: 0; height: 100%; }
+    .scene-night { opacity: var(--night, 0); }
+    .scene-sky {
+      opacity: var(--sky, 0);
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 384'%3E%3Cfilter id='blur' filterUnits='userSpaceOnUse' x='-60' y='-60' width='1120' height='504'%3E%3CfeGaussianBlur stdDeviation='13'/%3E%3C/filter%3E%3Cpath filter='url(%23blur)' d='M-45-45H1045V-15L924-10 859 86 822 98 692 105 666 80 614-4 344 88 274 112 163 130 102 165 55 140-45 139Z'/%3E%3C/svg%3E");
+      mask-size: 100% 100%;
+    }
+    .scene-windows {
+      opacity: var(--windows, 0);
+      mask-image:
+        radial-gradient(ellipse 26% 21% at 47% 65%, #000 23%, transparent 70%),
+        radial-gradient(ellipse 18% 24% at 49% 31%, #000 12%, transparent 82%),
+        radial-gradient(ellipse 8% 11% at 80% 44%, #000 14%, transparent 69%);
+    }
+    .scene-lamps {
+      opacity: var(--lamps, 0);
+      mask-image:
+        radial-gradient(ellipse 7% 16% at 65% 48%, #000 20%, transparent 70%),
+        radial-gradient(ellipse 8% 16% at 30% 54%, #000 15%, transparent 68%),
+        radial-gradient(ellipse 20% 9% at 74% 31%, #000 14%, transparent 90%),
+        radial-gradient(ellipse 25% 14% at 51% 81%, #000 10%, transparent 90%);
+    }
+
+    .hour {
+      display: grid;
+      grid-template-columns: 1fr minmax(280px, 470px);
+      align-items: center;
+      gap: 16px 28px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hour-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+    .hour label { font-size: .9375rem; font-weight: 750; }
+    .hour-state { color: var(--muted); font-size: .875rem; }
+    .hour-control { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+    .hour-end { display: flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 650; }
+    .hour-end svg { width: 18px; height: 18px; }
+    .hour input {
+      --progress: 0%;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      margin: 0;
+      border-radius: 3px;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    .hour input:focus-visible { outline-offset: -1px; }
+    .hour input::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: linear-gradient(to right, var(--accent) var(--progress), var(--line) var(--progress));
+    }
+    .hour input::-moz-range-track {
+      height: 4px;
+      border-radius: 4px;
+      background: linear-gradient(to right, var(--accent) var(--progress), var(--line) var(--progress));
+    }
+    .hour input::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -10px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .hour input::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .fallback-view { margin-top: 12px; }
+    .fallback-view img { border-radius: inherit; }
+
+    .walk { padding-block: clamp(51px, 7vw, 112px); }
+    .project-intro {
+      display: grid;
+      grid-template-columns: 1fr minmax(22rem, 36%);
+      align-items: end;
+      gap: 14px 28px;
+      margin-bottom: clamp(23px, 3vw, 44px);
+    }
+    h2 { font-size: clamp(2.65rem, 5.25vw, 5.8rem); line-height: 1; letter-spacing: -.054em; }
+    .project-intro p, .about p, .contact p { font-size: clamp(1rem, 1.28vw, 1.2rem); line-height: 1.58; }
+    .project-intro small { display: block; margin-top: 7px; color: var(--muted); font-size: .875rem; }
+    .walk-grid { display: grid; grid-template-columns: 5fr 4fr; gap: clamp(34px, 5vw, 76px) clamp(18px, 2.45vw, 36px); }
+    .wide, .street { grid-column: 1 / -1; }
+    .walk figure img { aspect-ratio: var(--ratio, 1913 / 735); object-fit: cover; object-position: var(--crop, 50%) center; border-radius: inherit; }
+    .walk figcaption { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    .walk figcaption::before { content: ""; width: 15px; height: 15px; flex: 0 0 15px; background: conic-gradient(var(--accent) 25%, transparent 0 50%, var(--accent) 0 75%, transparent 0); }
+    h3 { font-size: clamp(1.4rem, 2.4vw, 2.4rem); line-height: 1.1; letter-spacing: -.025em; }
+    .front { width: 86%; margin-left: auto; --crop: 46%; }
+    .case { --ratio: 1.8; --crop: 58%; }
+    .tables { --ratio: 1.73; --crop: 65%; margin-top: clamp(24px, 4vw, 62px); }
+    .street { width: 83%; --ratio: 2.3; --crop: 0%; }
+
+    .hire {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(28px, 7.5vw, 120px);
+      border-top: 1px solid var(--rule);
+      padding-block: clamp(42px, 6vw, 90px);
+    }
+    .hire h2 { font-size: clamp(2.3rem, 4vw, 4.5rem); margin-bottom: 18px; }
+    .hire p { max-width: 53ch; }
+    .hire p + p { margin-top: 12px; }
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 53px;
+      gap: 13px;
+      margin-top: 23px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--blue);
+      color: var(--cream);
+      font-size: .9375rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .contact-link svg { width: 18px; height: 18px; flex: 0 0 18px; }
+    .contact-link:hover { background: #153649; text-decoration: underline; text-underline-offset: 3px; }
+    .footer { border-top: 1px solid var(--rule); padding-block: 21px 27px; color: var(--muted); font-size: .8125rem; }
+
+    .viewer {
+      width: min(1630px, calc(100% - 44px));
+      max-width: none;
+      max-height: calc(100% - 24px);
+      padding: 0;
+      border: 1px solid #7c9288;
+      border-radius: 6px;
+      background: #142823;
+      color: #fff2d5;
+      overscroll-behavior: contain;
+    }
+    .viewer::backdrop { background: #071310ed; }
+    .viewer-head, .viewer-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px; }
+    .viewer-head h2 { font-size: clamp(1.2rem, 3vw, 1.85rem); letter-spacing: -.02em; }
+    .viewer img { max-height: calc(100dvh - 154px); object-fit: contain; background: #0c1816; }
+    .viewer button {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border: 1px solid #a0afa5;
+      border-radius: 4px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .viewer button:hover { background: #354b43; }
+    .viewer button svg { width: 22px; height: 22px; }
+    .viewer :focus-visible { outline-color: #f0cb7c; }
+    .viewer-original { padding: 7px 2px; color: inherit; text-underline-offset: 3px; }
+
+    @media (max-width: 1020px) {
+      :root { --gutter: 32px; }
+    }
+    @media (max-width: 820px) {
+      .offer { grid-template-columns: 1fr 11rem; }
+      .scene { aspect-ratio: 1.75; }
+      .scene-images { left: 50%; width: auto; height: 100%; transform: translateX(-49%); }
+      .front, .street { width: 100%; }
+      .project-intro { grid-template-columns: 1fr minmax(15rem, 54%); }
+    }
+    @media (max-width: 580px) {
+      :root { --gutter: 16px; }
+      .masthead { min-height: 61px; }
+      .offer { grid-template-columns: 1fr; gap: 13px; }
+      h1 { font-size: clamp(2.2rem, 10.1vw, 4rem); }
+      h1 br { display: none; }
+      .offer p { max-width: none; }
+      .scene { aspect-ratio: 1.12; }
+      .scene-images { transform: translateX(-49.2%); }
+      .expand { top: 8px; right: 8px; width: 36px; height: 36px; }
+      .hour { grid-template-columns: 1fr; gap: 2px; padding: 12px 0 3px; }
+      .hour-title { justify-content: space-between; }
+      .project-intro, .hire { grid-template-columns: 1fr; }
+      .walk-grid { grid-template-columns: 1fr; }
+      .front { --ratio: 1.31; }
+      .room { --ratio: 1.37; --crop: 58%; }
+      .case { --ratio: 1.45; }
+      .tables { --ratio: 1.3; --crop: 67%; margin-top: 0; }
+      .street { --ratio: 1.43; --crop: 35%; }
+      .hire { row-gap: 35px; }
+      .viewer { width: calc(100% - 20px); }
+      .viewer-head, .viewer-controls { padding-inline: 9px; }
+    }
+    @media (forced-colors: active) {
+      .hour input { appearance: auto; }
+      .expand, .street-sign { border: 1px solid LinkText; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="corner-icon" viewBox="0 0 24 24">
+        <path d="M3 20V8l11-4 7 4v12M14 4v16M6 20v-7l5-2v9m6-8 1.5.5v3l-1.5-.5M2 20h20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="expand-icon" viewBox="0 0 24 24">
+        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="sun-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="moon-icon" viewBox="0 0 24 24">
+        <path d="M21 15a9 9 0 0 1-12-12 9 9 0 1 0 12 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="external-icon" viewBox="0 0 24 24">
+        <path d="M13 4h7v7m0-7-9 9m7 0v7H4V6h7" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="masthead wrap" id="top">
+    <a class="street-sign" href="#top">
+      <svg aria-hidden="true"><use href="#corner-icon"/></svg>
+      La Esquina
+    </a>
+    <nav class="nav" aria-label="Portfolio">
+      <a href="#la-esquina">The build</a>
+      <a href="#contact">For hire</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="offer">
+      <h1>Environment builder <br>for Roblox</h1>
+      <p>Detailed shops, streets and interiors.</p>
+    </div>
+    <div class="hero">
+      <a class="photo" id="corner-photo" href="img/esquina-dia.webp" data-view="0" aria-label="Open the daytime corner screenshot">
+        <div class="scene">
+          <div class="scene-images">
+            <img src="img/esquina-dia.webp" srcset="img/esquina-dia-960.webp 960w, img/esquina-dia.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 2.324), (max-width: 820px) calc((100vw - 64px) * 1.49), (max-width: 1020px) calc(100vw - 64px), (max-width: 1584px) calc(100vw - 88px), 1496px" width="1913" height="735" fetchpriority="high" alt="A mustard-yellow bakery with green shutters and flowering balconies on a cobbled street.">
+          </div>
+        </div>
+        <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+      </a>
+      <template id="night-image">
+        <img src="img/esquina-noche.webp" srcset="img/esquina-noche-960.webp 960w, img/esquina-noche.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 2.324), (max-width: 820px) calc((100vw - 64px) * 1.49), (max-width: 1020px) calc(100vw - 64px), (max-width: 1584px) calc(100vw - 88px), 1496px" width="1913" height="735" alt="">
+      </template>
+      <div class="hour" hidden>
+        <div class="hour-title">
+          <label for="hour">Change the hour</label>
+          <span class="hour-state" aria-hidden="true">Daylight</span>
+        </div>
+        <div class="hour-control">
+          <span class="hour-end" aria-hidden="true"><svg><use href="#sun-icon"/></svg> Day</span>
+          <input id="hour" type="range" min="0" max="100" step="1" value="0" aria-valuetext="Daylight">
+          <span class="hour-end" aria-hidden="true"><svg><use href="#moon-icon"/></svg> Night</span>
+        </div>
+      </div>
+      <noscript>
+        <a class="photo fallback-view" href="img/esquina-noche.webp">
+          <div class="scene"><div class="scene-images">
+            <img src="img/esquina-noche.webp" srcset="img/esquina-noche-960.webp 960w, img/esquina-noche.webp 1913w" sizes="(max-width: 820px) 960px, (max-width: 1584px) calc(100vw - 64px), 1496px" width="1913" height="735" loading="lazy" alt="La Esquina at night, with lit shop windows, lanterns and string lights.">
+          </div></div>
+          <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+        </a>
+      </noscript>
+    </div>
+
+    <section class="walk" id="la-esquina" aria-labelledby="project-title">
+      <header class="project-intro">
+        <h2 id="project-title">La Esquina</h2>
+        <div>
+          <p>A corner bakery inspired by Old San Juan, with a full interior and the street around it.</p>
+          <small>All screenshots are from Roblox Studio.</small>
+        </div>
+      </header>
+      <div class="walk-grid">
+        <figure class="wide front">
+          <a class="photo" href="img/fachada.webp" data-view="2" aria-label="Open the storefront screenshot">
+            <img src="img/fachada.webp" srcset="img/fachada-960.webp 960w, img/fachada.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 1.99), (max-width: 820px) calc(100vw - 64px), (max-width: 1584px) 84vw, 1287px" width="1913" height="735" loading="lazy" decoding="async" alt="The storefront has striped awnings, an arched green entrance and a balcony lined with pink flowers.">
+            <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+          </a>
+          <figcaption><h3>The storefront</h3></figcaption>
+        </figure>
+        <figure class="wide room">
+          <a class="photo" href="img/interior.webp" data-view="3" aria-label="Open the bakery interior screenshot">
+            <img src="img/interior.webp" srcset="img/interior-960.webp 960w, img/interior.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 1.9), (max-width: 1584px) calc(100vw - 64px), 1496px" width="1913" height="735" loading="lazy" decoding="async" alt="Inside the bakery, a green counter and timber beams frame a green and cream checkerboard floor.">
+            <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+          </a>
+          <figcaption><h3>Inside the bakery</h3></figcaption>
+        </figure>
+        <figure class="case">
+          <a class="photo" href="img/vitrina.webp" data-view="4" aria-label="Open the pastry case screenshot">
+            <img src="img/vitrina.webp" srcset="img/vitrina-960.webp 960w, img/vitrina.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 1.8), (max-width: 1584px) 77vw, 1177px" width="1913" height="735" loading="lazy" decoding="async" alt="A close view of the glass pastry case filled with cakes, croissants and small tarts.">
+            <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+          </a>
+          <figcaption><h3>The pastry case</h3></figcaption>
+        </figure>
+        <figure class="tables">
+          <a class="photo" href="img/mesas.webp" data-view="5" aria-label="Open the café tables screenshot">
+            <img src="img/mesas.webp" srcset="img/mesas-960.webp 960w, img/mesas.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 2), (max-width: 1584px) 65vw, 978px" width="1913" height="735" loading="lazy" decoding="async" alt="Small café tables sit between green shuttered windows and the open arched door.">
+            <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+          </a>
+          <figcaption><h3>The café tables</h3></figcaption>
+        </figure>
+        <figure class="street">
+          <a class="photo" href="img/calle-lateral.webp" data-view="6" aria-label="Open the side street screenshot">
+            <img src="img/calle-lateral.webp" srcset="img/calle-lateral-960.webp 960w, img/calle-lateral.webp 1913w" sizes="(max-width: 580px) calc((100vw - 32px) * 1.82), (max-width: 820px) calc(100vw - 64px), (max-width: 1584px) 80vw, 1242px" width="1913" height="735" loading="lazy" decoding="async" alt="A bicycle rests beside the bakery on a narrow cobbled street strung with lights.">
+            <span class="expand" aria-hidden="true"><svg><use href="#expand-icon"/></svg></span>
+          </a>
+          <figcaption><h3>Down the side street</h3></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="hire">
+      <section class="about" aria-labelledby="about-title">
+        <h2 id="about-title">About the builder</h2>
+        <p>I’m a builder from Puerto Rico. I make detailed storefronts, streets and full interiors, with lighting set up for day and night.</p>
+        <p>I build with Luau scripts and AI-assisted tools inside Roblox Studio. I made everything shown here from scratch, with no Toolbox models.</p>
+      </section>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Available part-time</h2>
+        <p>Send your idea, some references and your deadline, and I’ll tell you if I can take it.</p>
+        <p>Payment is negotiable, per project. We agree on the price and scope before starting.</p>
+        <a class="contact-link" href="https://devforum.roblox.com/u/TUMADREYOLO98">
+          Message me on the Developer Forum
+          <svg aria-hidden="true"><use href="#external-icon"/></svg>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer wrap">Not affiliated with Roblox Corporation.</footer>
+
+  <dialog class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <h2 id="viewer-title" aria-live="polite">Screenshot</h2>
+      <button type="button" data-close aria-label="Close screenshot" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <img width="1913" height="735" alt="">
+    <div class="viewer-controls">
+      <button type="button" data-previous aria-label="Previous screenshot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="viewer-original" target="_blank" rel="noopener" aria-label="Open the original 1913 by 735 screenshot in a new tab">Open original (1913 × 735)</a>
+      <button type="button" data-next aria-label="Next screenshot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <script>
+    const page = document.documentElement;
+    const heroLink = document.querySelector('#corner-photo');
+    const dayImage = heroLink.querySelector('img');
+    const nightImage = document.querySelector('#night-image').content.querySelector('img');
+    const hour = document.querySelector('#hour');
+    const hourState = document.querySelector('.hour-state');
+    const parseColor = hex => hex.match(/../g).map(channel => parseInt(channel, 16));
+    const mix = (first, second, progress) => first.map((channel, index) =>
+      Math.round(channel + (second[index] - channel) * progress));
+    const rgb = channels => `rgb(${channels.join(', ')})`;
+    const luminance = channels => channels.reduce((sum, channel, index) => {
+      const srgb = channel / 255;
+      const linear = srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
+      return sum + linear * [.2126, .7152, .0722][index];
+    }, 0);
+    const contrast = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    const dayPaper = parseColor('f8efd9');
+    const duskPaper = parseColor('dfae76');
+    const nightPaper = parseColor('162923');
+    const foregrounds = [
+      ['--ink', '192e25', 'fff2d5'],
+      ['--muted', '40564a', 'ddd4bd'],
+      ['--accent', '224e6d', 'f1ca83']
+    ].map(([name, light, dark]) => [name, parseColor(light), parseColor(dark)]);
+
+    function readableColor(color, extreme, surface) {
+      // Near the light/dark crossover, only a color very close to black or white passes AA.
+      for (let amount = 0; amount < 1; amount += .05) {
+        const candidate = mix(color, extreme, amount);
+        if (contrast(luminance(candidate), surface) >= 4.55) return candidate;
+      }
+      return extreme;
+    }
+
+    function fade(start, end, progress) {
+      const t = Math.min(1, Math.max(0, (progress - start) / (end - start)));
+      return t * t * (3 - 2 * t);
+    }
+
+    for (const layer of ['scene-night', 'scene-sky', 'scene-windows', 'scene-lamps']) {
+      const image = nightImage.cloneNode();
+      image.className = layer;
+      image.setAttribute('aria-hidden', 'true');
+      dayImage.parentElement.append(image);
+    }
+
+    function setHour() {
+      const value = Number(hour.value);
+      const time = value / 100;
+      const scene = dayImage.parentElement.style;
+      scene.setProperty('--night', fade(.04, 1, time));
+      scene.setProperty('--sky', fade(0, .68, time) * .83);
+      scene.setProperty('--windows', fade(.18, .79, time) * .86);
+      scene.setProperty('--lamps', fade(.33, .94, time) * .82);
+
+      const paper = time <= .5
+        ? mix(dayPaper, duskPaper, fade(0, .5, time))
+        : mix(duskPaper, nightPaper, fade(.5, 1, time));
+      const surface = luminance(paper);
+      const light = surface >= Math.sqrt(.05 * 1.05) - .05;
+      const extreme = light ? [0, 0, 0] : [255, 255, 255];
+      page.style.setProperty('--paper', rgb(paper));
+      page.style.colorScheme = light ? 'light' : 'dark';
+      for (const [name, onLight, onDark] of foregrounds) {
+        page.style.setProperty(name, rgb(readableColor(light ? onLight : onDark, extreme, surface)));
+      }
+
+      const phase = value === 0 ? 'Daylight' : value < 35 ? 'Late afternoon'
+        : value < 68 ? 'Dusk' : value < 100 ? 'Twilight' : 'Night';
+      hour.style.setProperty('--progress', value + '%');
+      hourState.textContent = phase;
+      hour.setAttribute('aria-valuetext', value === 0 || value === 100 ? phase : `${phase}, ${value}% toward night`);
+
+      const afterDusk = time >= .5;
+      heroLink.href = afterDusk ? nightImage.getAttribute('src') : dayImage.getAttribute('src');
+      heroLink.dataset.view = afterDusk ? '1' : '0';
+      heroLink.setAttribute('aria-label', afterDusk ? 'Open the nighttime corner screenshot' : 'Open the daytime corner screenshot');
+    }
+
+    hour.addEventListener('input', setHour);
+    window.addEventListener('pageshow', setHour);
+    setHour();
+    hour.closest('.hour').hidden = false;
+
+    const viewer = document.querySelector('.viewer');
+    const viewerTitle = document.querySelector('#viewer-title');
+    const viewerImage = viewer.querySelector('img');
+    const original = viewer.querySelector('.viewer-original');
+    const galleryLinks = Array.from(document.querySelectorAll('.walk [data-view]'));
+    const gallery = [
+      { title: 'La Esquina by day', src: dayImage.getAttribute('src'), alt: dayImage.alt },
+      { title: 'La Esquina by night', src: nightImage.getAttribute('src'), alt: 'La Esquina at night, with lit shop windows, lanterns and string lights.' },
+      ...galleryLinks.map(link => ({
+        title: link.closest('figure').querySelector('h3').textContent,
+        src: link.getAttribute('href'),
+        alt: link.querySelector('img').alt
+      }))
+    ];
+    let current = 0;
+    let opener;
+
+    function showImage(index) {
+      current = (index + gallery.length) % gallery.length;
+      const { title, src, alt } = gallery[current];
+      viewerTitle.textContent = title;
+      viewerImage.src = src;
+      viewerImage.alt = alt;
+      original.href = src;
+    }
+
+    if (typeof viewer.showModal === 'function') {
+      for (const link of [heroLink, ...galleryLinks]) {
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', event => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          opener = link;
+          showImage(Number(link.dataset.view));
+          viewer.showModal();
+        });
+      }
+      viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+      viewer.querySelector('[data-previous]').addEventListener('click', () => showImage(current - 1));
+      viewer.querySelector('[data-next]').addEventListener('click', () => showImage(current + 1));
+      viewer.addEventListener('keydown', event => {
+        const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (direction) {
+          event.preventDefault();
+          showImage(current + direction);
+        }
+      });
+      viewer.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+    }
+  </script>
+</body>
+</html>
