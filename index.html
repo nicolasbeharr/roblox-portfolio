@@ -251,6 +251,11 @@
       text-decoration: none;
     }
     .contact-link svg { width: 18px; height: 18px; flex: 0 0 18px; }
+    button.contact-link { cursor: pointer; }
+    .contact .discord { margin-top: 23px; font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
+    .discord strong { user-select: all; overflow-wrap: anywhere; }
+    .discord + .contact-link { margin-top: 14px; }
+    .contact .forum { margin-top: 14px; }
     .contact-link:hover { background: #153649; text-decoration: underline; text-underline-offset: 3px; }
     .footer { border-top: 1px solid var(--rule); padding-block: 21px 27px; color: var(--muted); font-size: .8125rem; }
 
@@ -453,10 +458,12 @@
         <h2 id="contact-title">Available part-time</h2>
         <p>Send your idea, some references and your deadline, and I’ll tell you if I can take it.</p>
         <p>Payment is negotiable, per project. We agree on the price and scope before starting.</p>
-        <a class="contact-link" href="https://devforum.roblox.com/u/TUMADREYOLO98">
-          Message me on the Developer Forum
-          <svg aria-hidden="true"><use href="#external-icon"/></svg>
-        </a>
+        <p class="discord">Message me on Discord: <strong id="discord-name">nicolasbehar</strong></p>
+        <button class="contact-link" id="copy-discord" type="button" hidden>
+          <span aria-live="polite">Copy my Discord username</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h11v12H9zM15 8V4H4v12h5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="forum">Or on the <a href="https://devforum.roblox.com/u/TUMADREYOLO98">Developer Forum</a> (sign-in required).</p>
       </section>
     </div>
   </main>
@@ -566,6 +573,20 @@
     window.addEventListener('pageshow', setHour);
     setHour();
     hour.closest('.hour').hidden = false;
+
+    const copyButton = document.querySelector('#copy-discord');
+    if (navigator.clipboard) {
+      copyButton.hidden = false;
+      copyButton.addEventListener('click', async () => {
+        const label = copyButton.querySelector('span');
+        try {
+          await navigator.clipboard.writeText(document.querySelector('#discord-name').textContent);
+          label.textContent = 'Copied. Add me on Discord';
+        } catch {
+          label.textContent = 'Could not copy. Select the name above';
+        }
+      });
+    }
 
     const viewer = document.querySelector('.viewer');
     const viewerTitle = document.querySelector('#viewer-title');
